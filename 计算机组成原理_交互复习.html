@@ -200,7 +200,7 @@ function chapterPage(r){
  <div class="switcher" aria-label="本章视图">${tabs.map(([tab,label])=>`<button class="tab" aria-pressed="${r.tab===tab}" data-go="ch-${r.id}/${tab}">${label}</button>`).join("")}</div>
  ${content}${r.id<10?`<div class="completed-row"><button class="primary" data-go="practice/${r.id}">练习本章 →</button><button class="quiet" data-done="${r.id}" aria-pressed="${state.done.includes(r.id)}">${state.done.includes(r.id)?"✓ 已标记复习完成":"标记本章已复习"}</button>${r.id<9?`<button class="quiet" data-go="ch-${r.id+1}">下一章 →</button>`:""}</div>`:""}${footer()}`;
 }
-function top(titleText,desc,c=0){return `<div class="chapter-top tone${c}"><h1>${titleText}</h1><p>${desc}</p></div>`;}
+function chapterHeading(titleText,desc,c=0){return `<div class="chapter-top tone${c}"><h1>${titleText}</h1><p>${desc}</p></div>`;}
 function render(options={}){
  const r=readRoute();
  renderNav(r);
@@ -211,9 +211,9 @@ function render(options={}){
  if(r.view==="wrong")app.innerHTML=wrongHTML();
  if(r.view==="labs")app.innerHTML=labsHTML(r);
  if(r.view==="chapter")app.innerHTML=chapterPage(r);
- if(r.view==="tables")app.innerHTML=top("视觉化速查表","依章搜寻表格，或遮住右侧栏位练习回想。",3)+`<div class="panel"><div class="controls"><label>搜寻表格内容<input id="catalog-filter" type="search" placeholder="例如相联、优先级、IEEE 754"></label><label>筛选章节<select id="catalog-chapter"><option value="">全部章节</option>${chapters.map(c=>`<option value="${c.id}">${title(c.id)}</option>`).join("")}</select></label></div></div><div id="catalog">${tableCatalogue(chapters.map(c=>c.id))}</div><p id="catalog-empty" class="panel" hidden>没有符合的表格。</p>`+footer();
- if(r.view==="quiz")app.innerHTML=top("闭卷小测","先写下答案，再展开解析。你可以按章练习或直接做七道综合题。",5)+`<div class="panel"><div class="controls"><label>选择题组<select id="quiz-choice">${[10,1,2,3,4,5,6,7,8,9].map(id=>`<option value="${id}">${id===10?"综合小测":title(id)}</option>`).join("")}</select></label></div></div><div id="quiz-content">${quiz(chapters[9])}</div>`+footer();
- if(r.view==="tools")app.innerHTML=top("交互演练","改变输入数值，观察公式、位或周期表如何变化。",1)+toolsPage(Object.keys(toolDefs))+footer();
+ if(r.view==="tables")app.innerHTML=chapterHeading("视觉化速查表","依章搜寻表格，或遮住右侧栏位练习回想。",3)+`<div class="panel"><div class="controls"><label>搜寻表格内容<input id="catalog-filter" type="search" placeholder="例如相联、优先级、IEEE 754"></label><label>筛选章节<select id="catalog-chapter"><option value="">全部章节</option>${chapters.map(c=>`<option value="${c.id}">${title(c.id)}</option>`).join("")}</select></label></div></div><div id="catalog">${tableCatalogue(chapters.map(c=>c.id))}</div><p id="catalog-empty" class="panel" hidden>没有符合的表格。</p>`+footer();
+ if(r.view==="quiz")app.innerHTML=chapterHeading("闭卷小测","先写下答案，再展开解析。你可以按章练习或直接做七道综合题。",5)+`<div class="panel"><div class="controls"><label>选择题组<select id="quiz-choice">${[10,1,2,3,4,5,6,7,8,9].map(id=>`<option value="${id}">${id===10?"综合小测":title(id)}</option>`).join("")}</select></label></div></div><div id="quiz-content">${quiz(chapters[9])}</div>`+footer();
+ if(r.view==="tools")app.innerHTML=chapterHeading("交互演练","改变输入数值，观察公式、位或周期表如何变化。",1)+toolsPage(Object.keys(toolDefs))+footer();
  initializeTools();
  if(!options.restore){
   window.scrollTo(0,0);
@@ -599,7 +599,7 @@ function sessionReport(s){
  <div class="drill-actions"><button class="primary" data-practice="again">再练一轮</button><button class="secondary" data-go="wrong">打开错题本</button></div></section>`;
 }
 function practiceHTML(route){
- const header=top("随堂练习","提交后即时判分。答错的题会进入错题本。",0);
+ const header=chapterHeading("随堂练习","提交后即时判分。答错的题会进入错题本。",0);
  if(session&&route.view==="practice"){
   if(session.index>=session.items.length)return header+sessionReport(session)+footer();
   const q=session.items[session.index];
@@ -611,7 +611,7 @@ function practiceHTML(route){
 }
 function wrongHTML(){
  const rows=wrongList();
- return top("错题本",rows.length?`有 ${rows.length} 道待重练。重新答对后会从这里移除。`:"答错的题会自动收集到这里，便于集中重练。",5)+
+ return chapterHeading("错题本",rows.length?`有 ${rows.length} 道待重练。重新答对后会从这里移除。`:"答错的题会自动收集到这里，便于集中重练。",5)+
  (rows.length?`<div class="completed-row"><button class="primary" data-practice="retry">重练错题 →</button></div><div class="wrong-list">${rows.map((row,i)=>`<article class="panel"><div class="drill-topic"><span class="drill-pill ${tone(row.q.ch)}">${title(row.q.ch)}</span><span>答错 ${row.count} 次</span></div><h3>${esc(row.q.prompt)}</h3><button class="secondary" data-retry-index="${i}">再做这题</button><button class="text-link" data-go="ch-${row.q.ch}">查看本章讲义</button></article>`).join("")}</div>`:
  `<section class="panel empty-state"><h2>目前没有待重练的题</h2><button class="primary" data-go="practice">去做一组题 →</button></section>`)+footer();
 }
@@ -682,7 +682,7 @@ function labsHTML(route){
  const tabs=[["cache","Cache 访问"],["pipeline","流水线时间轴"],["bits","补码开关"]];
  const body=lab==="bits"?`<div id="lab-content">${bitLabHTML()}</div>`:lab==="pipeline"?
  `<section class="panel lab-board"><div class="lab-actions"><button class="quiet" data-pipe-step="-1">上一周期</button><button class="primary" data-pipe-step="1">下一周期 →</button></div></section>`+toolsPage(["pipe"]):`<div id="lab-content">${cacheLabHTML()}</div>`;
- return top("模拟实验","改变条件，再一步步观察计算机怎样执行。",1)+`<nav class="switcher" aria-label="模拟实验">${tabs.map(([key,label])=>`<button class="tab" data-go="labs/${key}" aria-pressed="${key===lab}">${label}</button>`).join("")}</nav>${body}${footer()}`;
+ return chapterHeading("模拟实验","改变条件，再一步步观察计算机怎样执行。",1)+`<nav class="switcher" aria-label="模拟实验">${tabs.map(([key,label])=>`<button class="tab" data-go="labs/${key}" aria-pressed="${key===lab}">${label}</button>`).join("")}</nav>${body}${footer()}`;
 }
 function refreshLab(focusSelector){
  const stage=document.querySelector("#lab-content");
