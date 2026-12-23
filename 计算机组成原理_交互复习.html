@@ -776,7 +776,7 @@ function onLabClick(e){
  if(d.bit!==undefined){bitValue^=1<<(7-Number(d.bit));refreshLab(`[data-bit="${d.bit}"]`);}
  if(d.bitPreset!==undefined){bitValue=Number(d.bitPreset);refreshLab(`[data-bit-preset="${d.bitPreset}"]`);}
  if(d.pipeStep){
-  const slider=app.querySelector("[data-cycle]");
+  const slider=app.querySelector("input[data-cycle]");
   if(!slider)return;
   const next=Number(slider.value)+Number(d.pipeStep);
   slider.value=Math.max(Number(slider.min),Math.min(Number(slider.max),next));
